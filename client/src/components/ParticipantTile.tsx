@@ -26,11 +26,23 @@ export function ParticipantTile({ name, self, stream, muted, status }: Props) {
   const ring = self
     ? `0 0 0 2px rgba(88, 101, 242, ${0.35 + glow * 0.45})`
     : `0 0 0 2px rgba(35, 165, 89, ${0.2 + glow * 0.55})`;
+  const pulseScale = 1 + glow * 0.35;
+  const pulseOpacity = 0.2 + glow * 0.55;
 
   return (
     <div className="tile" style={{ boxShadow: ring }}>
-      <div className="avatar" aria-hidden>
-        {name.slice(0, 1).toUpperCase()}
+      <div className="avatar-wrap">
+        <span
+          className="speaking-pulse"
+          style={{
+            transform: `scale(${pulseScale})`,
+            opacity: pulseOpacity,
+          }}
+          aria-hidden
+        />
+        <div className="avatar" aria-hidden>
+          {name.slice(0, 1).toUpperCase()}
+        </div>
       </div>
       <div className="meta">
         <div className="name">

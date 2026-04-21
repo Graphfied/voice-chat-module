@@ -28,10 +28,10 @@ export default function App() {
     signalReady && trimmedName.length >= 1 && trimmedRoom.length >= 2;
 
   const joinLabel = useMemo(() => {
-    if (!signalReady) return "Configure signaling URL";
+    if (!signalReady) return "Service is not ready";
     if (!trimmedName || trimmedRoom.length < 2) return "Enter name & room";
     return "Join voice channel";
-  }, [canJoin]);
+  }, [signalReady, trimmedName, trimmedRoom.length]);
 
   function persistAndJoin() {
     if (!canJoin) return;
@@ -56,19 +56,15 @@ export default function App() {
   return (
     <div className="gate">
       <div className="gate-card">
-        <p className="eyebrow">Voice quality lab</p>
-        <h1>Discord-style voice demo</h1>
+        <p className="eyebrow">Team Call Space</p>
+        <h1>Join the voice room</h1>
         <p className="lede">
-          Share this page with others using the same room code. Audio uses WebRTC (Opus); the
-          lightweight Socket.IO server only exchanges connection metadata (not your voice).
+          Share this page with your client and join the same room code to start a live call.
         </p>
 
         {!signalReady && (
           <div className="banner deploy">
-            Production build is missing{" "}
-            <code className="inline-code">VITE_SIGNAL_URL</code>. Set it in Vercel (or your
-            host) to the public HTTPS URL of the signaling API, then redeploy. See{" "}
-            <code className="inline-code">DEPLOY.md</code> in the repo.
+            Voice service is temporarily unavailable. Please contact support and try again.
           </div>
         )}
 
@@ -111,8 +107,7 @@ export default function App() {
         </button>
 
         <p className="fineprint">
-          Allow microphone access when prompted. Strict firewalls may need a TURN server; small
-          groups use full-mesh WebRTC.
+          Please allow microphone access when your browser prompts for permission.
         </p>
       </div>
     </div>

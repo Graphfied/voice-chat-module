@@ -9,6 +9,12 @@ You end up with:
 
 ## 1) Deploy the signaling server (example: Render)
 
+Render always pulls your **full GitHub repo**. You do **not** publish only the `server` folder—you tell Render to treat **`server`** as the service root so build and start commands run there (see [Monorepo support](https://docs.render.com/docs/monorepo-support)).
+
+**Dashboard:** New Web Service → connect repo → **Settings → Build & Deploy → Root Directory** → enter **`server`** (no leading slash). Save; rebuild. Build command `npm install && npm run build` and start command `npm start` then execute **inside** `server/`.
+
+**Blueprint:** This repo’s `render.yaml` sets `rootDir: server` on the web service so a Blueprint deploy does the same automatically.
+
 1. Create a **Web Service** pointing at this repository.
 2. **Root directory**: `server`
 3. **Build command**: `npm install && npm run build`

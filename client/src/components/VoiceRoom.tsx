@@ -8,10 +8,15 @@ type Props = {
 };
 
 export function VoiceRoom({ roomId, displayName, onLeave }: Props) {
-  const { status, localStream, muted, setMuted, selfId, remotes } = useVoiceRoom(
+  const { status, localStream, muted, setMuted, remotes } = useVoiceRoom(
     roomId,
     displayName
   );
+  const participantCount = remotes.length + 1;
+  const members = [
+    { id: "self", name: displayName, muted },
+    ...remotes.map((r) => ({ id: r.id, name: r.displayName, muted: false })),
+  ];
 
   const statusLabel =
     status.kind === "requesting-device"
@@ -25,57 +30,104 @@ export function VoiceRoom({ roomId, displayName, onLeave }: Props) {
   return (
     <div className="voice-layout">
       <aside className="rail">
-        <div className="guild active" title="Voice lab">
-          V
-        </div>
+        <div className="guild active" title="Primary space">V</div>
+        <div className="guild ghost" title="Team">T</div>
+        <div className="guild ghost" title="Guests">G</div>
       </aside>
 
       <section className="main-col">
         <header className="channel-head">
           <div className="hash">#</div>
           <div className="channel-title">
-            <span>voice-demo</span>
+            <span>studio-room</span>
             <span className="sep">/</span>
             <span className="room-chip">{roomId}</span>
           </div>
           <div className="channel-meta">
-            WebRTC · Opus · full-mesh peers · Socket.IO signaling
+            Live room • {participantCount} participant{participantCount > 1 ? "s" : ""}
           </div>
         </header>
 
-        <div className="stage">
-          <div className="tiles">
-            <ParticipantTile
-              name={displayName}
-              self
-              stream={localStream}
-              muted={muted}
-              status={statusLabel ?? undefined}
-            />
-            {remotes.map((r) => (
+        <div className="room-shell">
+          <aside className="channel-panel">
+            <p className="panel-heading">Channels</p>
+            <button type="button" className="channel-item active">
+              <span className="channel-icon">#</span>
+              Voice Lounge
+            </button>
+            <button type="button" className="channel-item">
+              <span className="channel-icon">#</span>
+              Client Room
+            </button>
+            <button type="button" className="channel-item">
+              <span className="channel-icon">#</span>
+              Team Sync
+            </button>
+
+            <p className="panel-heading sub">Quick Notes</p>
+            <div className="note-card">Room code: {roomId}</div>
+            <div className="note-card">Tip: keep mic close for cleaner voice.</div>
+          </aside>
+
+          <div className="stage">
+            <div className="stage-header">
+              <h2>Voice Lounge</h2>
+              <p>Speak naturally. Everyone in this room can hear each other.</p>
+            </div>
+            <div className="tiles">
               <ParticipantTile
-                key={r.id}
-                name={r.displayName}
-                stream={r.stream}
-                status={!r.stream ? "Connecting…" : undefined}
+                name={displayName}
+                self
+                stream={localStream}
+                muted={muted}
+                status={statusLabel ?? undefined}
               />
-            ))}
+              {remotes.map((r) => (
+                <ParticipantTile
+                  key={r.id}
+                  name={r.displayName}
+                  stream={r.stream}
+                  status={!r.stream ? "Connecting…" : undefined}
+                />
+              ))}
+            </div>
+
+            {status.kind === "error" && (
+              <div className="banner err">{status.message}</div>
+            )}
           </div>
 
-          {status.kind === "error" && (
-            <div className="banner err">{status.message}</div>
-          )}
+          <aside className="member-panel">
+            <p className="panel-heading">Members</p>
+            <div className="member-list">
+              {members.map((m) => (
+                <div key={m.id} className="member-row">
+                  <span className="member-dot" />
+                  <span className="member-name">
+                    {m.name}
+                    {m.id === "self" ? " (you)" : ""}
+                  </span>
+                  {m.muted && <span className="member-muted">Muted</span>}
+                </div>
+              ))}
+            </div>
+
+            <p className="panel-heading sub">Activity</p>
+            <div className="activity-card">
+              <h4>Session Status</h4>
+              <p>{status.kind === "connected" ? "All systems ready" : "Syncing room state"}</p>
+            </div>
+            <div className="activity-card">
+              <h4>Participants</h4>
+              <p>{participantCount} currently in this room</p>
+            </div>
+          </aside>
         </div>
 
         <footer className="voice-bar">
           <div className="connection-pill" data-state={status.kind}>
-            {selfId && (
-              <span className="mono" title="Socket id">
-                {selfId.slice(0, 6)}…
-              </span>
-            )}
             <span className="dot" />
-            {status.kind === "connected" ? "Voice connected" : status.kind}
+            {status.kind === "connected" ? "Connected" : "Connecting..."}
           </div>
           <div className="voice-actions">
             <button
